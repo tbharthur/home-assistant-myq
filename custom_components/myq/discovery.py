@@ -31,6 +31,9 @@ def parse_garage_door(
     last_device_activation_source = state.get("last_device_activation_source")
     camera_serial_number = state.get("attached_camera_serial_number")
     family = item.get("device_family")
+    if item.get("device_type") == "gate":
+        # MyQ lists gate operators in the garagedoor family with device_type "gate".
+        family = "gate"
     fault_codes = (
         tuple(code for code in raw_fault_codes if isinstance(code, str))
         if isinstance(raw_fault_codes, list)

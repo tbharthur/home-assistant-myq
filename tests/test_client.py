@@ -85,10 +85,11 @@ async def test_client_discovers_gates_as_doors() -> None:
         {
             "items": [
                 {
-                    "device_family": "gate",
+                    "device_family": "garagedoor",
+                    "device_type": "gate",
+                    "device_model": "gate",
                     "serial_number": "gate-1",
                     "name": "Driveway gate",
-                    "device_model": "Gate operator",
                     "state": {"door_state": "open", "online": True},
                 },
                 {"device_family": "garagedoor", "serial_number": "door-1"},

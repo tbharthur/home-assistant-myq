@@ -79,7 +79,8 @@ async def test_gate_is_read_only_cover_without_opener_settings_requests(
 ) -> None:
     inventory = FakeResponse(
         "",
-        body='{"items":[{"device_family":"gate","serial_number":"gate-1","name":"Gate",'
+        body='{"items":[{"device_family":"garagedoor","device_type":"gate",'
+        '"serial_number":"gate-1","name":"Gate",'
         '"state":{"door_state":"open","online":true}}]}',
     )
     session = FakeSession(
