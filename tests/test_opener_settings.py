@@ -74,6 +74,37 @@ async def test_forbidden_settings_keep_cover_registered_without_reauth(hass: Hom
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_gate_is_read_only_cover_without_opener_settings_requests(
+    hass: HomeAssistant,
+) -> None:
+    inventory = FakeResponse(
+        "",
+        body='{"items":[{"device_family":"gate","serial_number":"gate-1","name":"Gate",'
+        '"state":{"door_state":"open","online":true}}]}',
+    )
+    session = FakeSession(
+        request_responses=[FakeResponse("", body='{"accounts":[{"id":"account-1"}]}'), inventory]
+    )
+    auth = MagicMock(spec=MyQAuth)
+    auth.async_access_token = AsyncMock(return_value="access")
+    client = MyQClient(cast(ClientSession, session), auth)
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch("custom_components.myq.MyQClient", return_value=client):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    cover = er.async_get(hass).async_get_entity_id("cover", DOMAIN, "gate-1")
+    assert cover
+    state = hass.states.get(cover)
+    assert state is not None and state.state == "open"
+    assert state.attributes["device_class"] == "gate"
+    assert state.attributes["supported_features"] == 0
+    runtime = cast(MyQRuntimeData, entry.runtime_data)
+    assert runtime.settings.data == {}
+    assert not any("door_openers" in c.url for c in session.calls)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_configuration_entities_discovery_writes_and_readback(hass: HomeAssistant) -> None:
     assert await async_setup_component(hass, "homeassistant", {})
     other = replace(DOOR, account_id="other", serial_number="unsupported")

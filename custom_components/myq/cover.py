@@ -12,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import DOMAIN
+from .coordinator import MyQDataUpdateCoordinator
 from .entity import MyQEntity
 from .exceptions import MyQApiError, MyQError
 from .models import GarageDoor
@@ -36,7 +37,17 @@ class MyQGarageDoor(MyQEntity, CoverEntity):
 
     _attr_device_class = CoverDeviceClass.GARAGE
     _attr_supported_features = CoverEntityFeature.OPEN | CoverEntityFeature.CLOSE
-    _attr_translation_key = "garage_door"
+    _attr_translation_key: str | None = "garage_door"
+
+    def __init__(self, coordinator: MyQDataUpdateCoordinator, door: GarageDoor) -> None:
+        super().__init__(coordinator, door)
+        if door.is_gate:
+            # Gates report position through the same door state. Commands use an
+            # untested endpoint for gates, so expose them read-only, named by device.
+            self._attr_device_class = CoverDeviceClass.GATE
+            self._attr_supported_features = CoverEntityFeature(0)
+            self._attr_translation_key = None
+            self._attr_name = None
 
     @property
     def available(self) -> bool:

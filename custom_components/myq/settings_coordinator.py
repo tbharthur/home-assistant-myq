@@ -89,7 +89,12 @@ class OpenerSettingsCoordinator(DataUpdateCoordinator[SettingsData]):
         if not pending:
             self._next_full_scan = monotonic() + _SCAN_INTERVAL.total_seconds()
             self._deferred.clear()
-            pending = [(serial, setting) for serial in doors for setting in OpenerSetting]
+            pending = [
+                (serial, setting)
+                for serial, door in doors.items()
+                if not door.is_gate
+                for setting in OpenerSetting
+            ]
 
         ready = []
         for key in pending:

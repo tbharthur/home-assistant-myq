@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
 from aiohttp import ClientConnectionError
+from homeassistant.components.cover import CoverDeviceClass, CoverEntityFeature
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.myq.const import DOMAIN
@@ -136,8 +137,25 @@ async def test_missing_door_has_no_state_and_cannot_receive_commands() -> None:
     coordinator.async_schedule_command_updates.assert_not_called()
 
 
-def _entity(state: str) -> tuple[MyQGarageDoor, MagicMock]:
-    door = GarageDoor("account-1", "door-1", "Garage", None, state, True)
+def test_gate_is_read_only_gate_cover_named_by_device() -> None:
+    entity, _ = _entity("open", family="gate")
+
+    assert entity.device_class == CoverDeviceClass.GATE
+    assert entity.supported_features == CoverEntityFeature(0)
+    assert entity.translation_key is None
+    assert entity.is_closed is False
+
+
+def test_garage_door_keeps_garage_class_and_commands() -> None:
+    entity, _ = _entity("closed")
+
+    assert entity.device_class == CoverDeviceClass.GARAGE
+    assert entity.supported_features == CoverEntityFeature.OPEN | CoverEntityFeature.CLOSE
+    assert entity.translation_key == "garage_door"
+
+
+def _entity(state: str, family: str = "garagedoor") -> tuple[MyQGarageDoor, MagicMock]:
+    door = GarageDoor("account-1", "door-1", "Garage", None, state, True, device_family=family)
     coordinator = MagicMock()
     coordinator.data = {door.serial_number: door}
     coordinator.command_motion.return_value = None

@@ -30,6 +30,7 @@ def parse_garage_door(
     service_cycle_count = state.get("service_cycle_count")
     last_device_activation_source = state.get("last_device_activation_source")
     camera_serial_number = state.get("attached_camera_serial_number")
+    family = item.get("device_family")
     fault_codes = (
         tuple(code for code in raw_fault_codes if isinstance(code, str))
         if isinstance(raw_fault_codes, list)
@@ -70,6 +71,7 @@ def parse_garage_door(
             if isinstance(camera_serial_number, str) and camera_serial_number
             else None
         ),
+        device_family=family if isinstance(family, str) else "garagedoor",
     )
 
 

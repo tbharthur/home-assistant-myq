@@ -80,6 +80,41 @@ async def test_client_discovers_garage_doors(caplog: pytest.LogCaptureFixture) -
     assert session.calls[1].kwargs["headers"]["Authorization"] == "Bearer access"
 
 
+async def test_client_discovers_gates_as_doors() -> None:
+    body = json.dumps(
+        {
+            "items": [
+                {
+                    "device_family": "gate",
+                    "serial_number": "gate-1",
+                    "name": "Driveway gate",
+                    "device_model": "Gate operator",
+                    "state": {"door_state": "open", "online": True},
+                },
+                {"device_family": "garagedoor", "serial_number": "door-1"},
+            ]
+        }
+    )
+    session = FakeSession(
+        request_responses=[
+            FakeResponse("", body='{"accounts":[{"id":"account-1","name":"Home"}]}'),
+            FakeResponse("", body=body),
+        ]
+    )
+    auth = MagicMock(spec=MyQAuth)
+    auth.async_access_token = AsyncMock(return_value="access")
+    client = MyQClient(cast(ClientSession, session), auth)
+
+    doors = (await client.async_get_devices()).doors
+
+    assert [(door.serial_number, door.is_gate, door.is_open) for door in doors] == [
+        ("gate-1", True, True),
+        ("door-1", False, None),
+    ]
+    assert doors[0].device_family == "gate"
+    assert doors[0].name == "Driveway gate"
+
+
 async def test_client_attaches_cameras_to_garage_doors() -> None:
     items = [
         {

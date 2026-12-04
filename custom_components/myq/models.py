@@ -84,6 +84,12 @@ class GarageDoor:
     service_cycle_count: int | None = None
     last_device_activation_source: str | None = None
     camera: MyQCamera | None = None
+    device_family: str = "garagedoor"
+
+    @property
+    def is_gate(self) -> bool:
+        """Identify a gate operator, which reports position like a garage door."""
+        return self.device_family == "gate"
 
     @property
     def is_closed(self) -> bool | None:

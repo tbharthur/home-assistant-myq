@@ -279,7 +279,7 @@ class MyQClient:
             if device_type == WORKLIGHT_CAMERA_TYPE:
                 family = "camera"
             match family:
-                case "garagedoor":
+                case "garagedoor" | "gate":
                     door_items.append(item)
                 case "lamp":
                     lights.append(parse_light(account.account_id, item))
